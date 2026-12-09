@@ -206,6 +206,14 @@ function MigrateRoute() {
           </a>{" "}
           (free for the Ironwood migration) before you start.
         </p>
+        <p>
+          A{" "}
+          <Link to="/server" className="underline">
+            custom server
+          </Link>{" "}
+          hides your IP from the standard server. The operator of the custom
+          server sees your IP. A VPN hides your IP from both.
+        </p>
         <Note>You can continue without one; the choice is yours.</Note>
         <Primary onClick={next}>Continue</Primary>
       </Page>
