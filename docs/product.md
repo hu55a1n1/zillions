@@ -454,12 +454,13 @@ user's.
   server. The wallet checks the URL before it saves it: the server must
   answer with this build's chain name. **Use the standard server** clears
   the setting.
-- **Trust**: the page shows this text, word for word: "Your wallet sends its
-  lightwalletd requests to this server, and this server sees your IP
-  address. The standard server sees this server's address in place of
-  yours. This server sees all these requests, and it can delay or drop your
-  transactions. Zillions checks only the server's chain name. Your indexer
-  stays the same."
+- **Note**: under **Save**, the page shows this text, word for word: "The
+  zero-indexer protects your privacy by hiding the link between your IP and
+  your transactions."
+- **Trust**: the server receives all lightwalletd requests and sees the IP
+  address. The standard server sees the server's address in place of the
+  user's. The server can delay or drop transactions. Zillions checks only the
+  server's chain name. The indexer stays the same.
 - **Marker**: the "Custom server" link has a flask icon, which marks it as
   experimental. While a server is set, the link also has a gold dot, on every
   page that shows the links (2.8).

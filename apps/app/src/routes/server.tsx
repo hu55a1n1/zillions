@@ -75,13 +75,6 @@ function ServerRoute() {
           onChange={(e) => setUrl(e.target.value)}
         />
       </FormCard>
-      <p className="text-sm text-gray-600">
-        Your wallet sends its lightwalletd requests to this server, and this
-        server sees your IP address. The standard server sees this server's
-        address in place of yours. This server sees all these requests, and it
-        can delay or drop your transactions. Zillions checks only the server's
-        chain name. Your indexer stays the same.
-      </p>
       <div>
         <ActionButton
           size="md"
@@ -107,6 +100,10 @@ function ServerRoute() {
           Use the standard server
         </button>
       )}
+      <p className="text-xs text-neutral-600 text-center">
+        The zero-indexer protects your privacy by hiding the link between your
+        IP and your transactions.
+      </p>
     </FormPage>
   );
 }
