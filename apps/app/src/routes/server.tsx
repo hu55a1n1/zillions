@@ -80,7 +80,9 @@ function ServerRoute() {
           size="md"
           className="w-full h-12"
           backgroundColor="gold-button"
-          disabled={save.isPending}
+          disabled={
+            save.isPending || url.trim().replace(/\/+$/, "") === (server ?? "")
+          }
         >
           {save.isPending ? "Checking…" : "Save"}
         </ActionButton>
