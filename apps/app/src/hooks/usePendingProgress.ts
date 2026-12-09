@@ -15,6 +15,9 @@ export function progressOf(tx: PendingTx, now: number) {
   return { ...progressAt(progress, now), until: progress.until };
 }
 
+/** Drops `txid`'s plan, so the next look plans it afresh: once it's sent again. */
+export const replan = (txid: string) => plans.delete(txid);
+
 /** What a pending transaction, or funds waiting on one, say once past the estimate. */
 export const LATE = "Taking longer than usual";
 

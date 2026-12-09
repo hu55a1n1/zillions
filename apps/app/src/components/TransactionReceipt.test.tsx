@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Activity } from "../lib/wallet/types";
@@ -9,6 +15,8 @@ let history: Pick<Activity, "txid" | "status">[] = [];
 vi.mock("../hooks/useGetTransactionHistory", () => ({
   useGetTransactionHistory: () => ({ data: history }),
 }));
+const wallet = { resend: vi.fn(async () => {}) };
+vi.mock("../hooks/useWallet", () => ({ useWallet: () => wallet }));
 const { TransactionReceipt } = await import("./TransactionReceipt");
 
 afterEach(cleanup);
@@ -82,4 +90,41 @@ test("a payment link's receipt lists the claim fee apart from what the claimer r
   expect(text).toContain("Claim fee0.0001");
   expect(text).toContain("Transaction fee0.0001");
   expect(text).toContain("Total spent0.0004");
+});
+
+/** A pending send broadcast two hours ago: past any estimate. */
+const late = (txid: string, hubQueued?: true) => ({
+  txid,
+  tx_type: "Sent" as const,
+  status: "Pending" as const,
+  value: -1_000n,
+  fee: 100n,
+  timestamp: Math.floor(Date.now() / 1000) - 2 * 60 * 60,
+  from: { pool: "shielded" as const },
+  to: { address: "u1theirs" },
+  hubQueued,
+});
+
+test("a late hub-queued send offers Send again, which starts the countdown again", async () => {
+  render(<TransactionReceipt tx={late("t4", true)} />, { wrapper });
+  expect(screen.getByRole("status").textContent).toContain(
+    "Processing · Taking longer than usual",
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Send again" }));
+  await waitFor(() =>
+    expect(screen.getByRole("status").textContent).toMatch(
+      /Processing · May wait for a batch · up to .+ left$/,
+    ),
+  );
+  expect(wallet.resend).toHaveBeenCalledWith("t4");
+  expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
+});
+
+test("a late send with no flag says it's taking longer, and offers nothing", () => {
+  render(<TransactionReceipt tx={late("t5")} />, { wrapper });
+  expect(screen.getByRole("status").textContent).toBe(
+    "Transaction submittedProcessing · Taking longer than usual",
+  );
+  expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
 });
