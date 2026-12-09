@@ -3,7 +3,11 @@ import {
   GetExecutionStatusResponse,
   OneClickService,
 } from "@defuse-protocol/one-click-sdk-typescript";
-import type { AccountInfo, ProvedTx } from "@zillions/keychain-types";
+import {
+  type AccountInfo,
+  base64ToBytes,
+  type ProvedTx,
+} from "@zillions/keychain-types";
 import initZcore, { parse_transaction } from "@zillions/zcore";
 
 import { invariant } from "../invariant";
@@ -21,9 +25,10 @@ import {
   fetchBlock,
   fetchLatestHeight,
   fetchTransaction,
+  sendTransaction,
 } from "./chain/lightwalletd";
 import { broadcastTransaction, type ProveStage } from "./chain/submit";
-import { NETWORK } from "./config";
+import { NETWORK, privateServer } from "./config";
 import {
   type Migration,
   nextStep,
@@ -894,6 +899,8 @@ export class Wallet {
     receipt: Omit<PendingActivity, "timestamp">,
     onStage?: (stage: ProveStage) => void,
   ) => {
+    // Read before the broadcast, which goes to the same server.
+    const hubQueued = privateServer() ? (true as const) : undefined;
     const { txid, raw, expiryHeight } = await broadcastTransaction(
       proved,
       onStage,
@@ -914,10 +921,22 @@ export class Wallet {
       change: Number(change.shielded + change.transparent),
       transparentChange: Number(change.transparent),
       receipt: { ...receipt, timestamp },
+      ...(hubQueued && { hubQueued, raw: proved.raw }),
     });
     this.#save();
     this.#emitProgress();
-    return { txid, expiryHeight, timestamp };
+    return { txid, expiryHeight, timestamp, hubQueued };
+  };
+
+  /**
+   * Sends a pending transaction kept by `submit` again, to the server set
+   * now. A refusal throws; only sync marks the transaction mined.
+   */
+  resend = async (txid: string) => {
+    await this.#seed();
+    const raw = this.#state.pending.find((p) => p.txid === txid)?.raw;
+    invariant(raw, "This transaction is no longer pending");
+    await sendTransaction(base64ToBytes(raw));
   };
 
   /** The shielded pools the account's viewing key names: none for a transparent-only one. */

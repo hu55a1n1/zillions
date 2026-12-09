@@ -38,9 +38,10 @@ export const pendingActivity = (
   pending
     .filter((p) => p.receipt && !mined.has(p.txid))
     .reverse()
-    .map(({ txid, receipt }) => ({
+    .map(({ txid, receipt, hubQueued }) => ({
       ...receipt!,
       txid,
+      ...(hubQueued && { hubQueued }),
       status: "Pending",
       block_height: 0,
       confirmations: 0,
