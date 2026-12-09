@@ -30,6 +30,7 @@ function ServerRoute() {
       if (!isServerUrl(base)) {
         throw new Error("Enter an HTTPS URL.");
       }
+      check.current?.abort();
       check.current = new AbortController();
       const { signal } = check.current;
       let chain;

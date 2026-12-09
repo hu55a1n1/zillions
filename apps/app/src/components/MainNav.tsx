@@ -43,16 +43,25 @@ export function HelpLinks() {
           { label: "Privacy policy", href: privacyPolicyUrl },
           // Shown on every page while set, so a change is seen (2.11).
           {
-            label: server ? "Custom server · in use" : "Custom server",
+            label: "Custom server",
             href: "/server",
+            inUse: !!server,
           },
         ].map((item) => (
           <li key={item.label} className="my-2">
             <SmartLink
               href={item.href}
-              className="inline-flex text-sm hover:font-semibold transition-all"
+              className="inline-flex items-center gap-2 text-sm hover:font-semibold transition-all"
             >
               {item.label}
+              {item.inUse && (
+                <span
+                  title="In use"
+                  className="size-2 shrink-0 rounded-full bg-gold"
+                >
+                  <span className="sr-only">(in use)</span>
+                </span>
+              )}
             </SmartLink>
           </li>
         ))}

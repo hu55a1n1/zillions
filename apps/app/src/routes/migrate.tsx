@@ -206,7 +206,7 @@ function MigrateRoute() {
           </a>{" "}
           (free for the Ironwood migration) before you start.
         </p>
-        <p>
+        <p className="mt-3">
           A{" "}
           <Link to="/server" className="underline">
             custom server
