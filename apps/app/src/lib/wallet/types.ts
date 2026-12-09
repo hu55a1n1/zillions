@@ -94,7 +94,7 @@ export interface PendingTx {
   transparentChange?: number;
   /** What history lists for it until it's mined; older records have none. */
   receipt?: PendingActivity;
-  /** Sent through a zero-indexer server (2.11), which can hold it for a batch. */
+  /** Sent through a custom server (2.11), which can hold it for a batch. */
   hubQueued?: true;
   /** The transaction, base64, kept to send it again while `hubQueued`. */
   raw?: string;
@@ -231,7 +231,7 @@ export type Activity = {
   self?: true;
   /** Funds a payment link: an output's memo carries the link header. */
   link?: true;
-  /** Pending, sent through a zero-indexer server: it can wait for a batch. */
+  /** Pending, sent through a custom server: it can wait for a batch. */
   hubQueued?: true;
 };
 

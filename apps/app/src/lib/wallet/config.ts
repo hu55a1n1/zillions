@@ -6,11 +6,11 @@ export const SETUP_CHUNKS = __SETUP_CHUNKS__;
 const PRIVATE_SERVER = "privateServer";
 const listeners = new Set<() => void>();
 
-/** The zero-indexer server the user set (2.11), if any. */
+/** The custom server the user set (2.11), if any. */
 export const privateServer = () =>
   localStorage.getItem(PRIVATE_SERVER) || undefined;
 
-/** Sets the zero-indexer server; an empty URL brings back the standard server. */
+/** Sets the custom server; an empty URL brings back the standard server. */
 export function setPrivateServer(url?: string) {
   const base = url?.trim().replace(/\/+$/, "");
   if (base) localStorage.setItem(PRIVATE_SERVER, base);

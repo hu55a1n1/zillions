@@ -445,18 +445,16 @@ Ironwood; how it's built is in [payment-links.md](design/payment-links.md).
 ### 2.11 Custom server — Planned
 
 The user can send the wallet's lightwalletd requests through a server of
-their choice: a zero-indexer server. That server sends transactions in
-batches, so the standard server sees the server's address in place of the
-user's.
+their choice. The standard server then sees that server's address in place
+of the user's. Some servers send transactions in batches.
 
 - **The setting**, on its own page ("Custom server"): one HTTPS URL of a full
-  lightwalletd endpoint (a zero-indexer server). Empty means the standard
+  lightwalletd endpoint. Empty means the standard
   server. The wallet checks the URL before it saves it: the server must
   answer with this build's chain name. **Use the standard server** clears
   the setting.
-- **Note**: under **Save**, the page shows this text, word for word: "The
-  zero-indexer protects your privacy by hiding the link between your IP and
-  your transactions."
+- **Note**: under **Save**, the page shows this text, word for word: "A
+  custom server hides your IP address from the standard server."
 - **Trust**: the server receives all lightwalletd requests and sees the IP
   address. The standard server sees the server's address in place of the
   user's. The server can delay or drop transactions. Zillions checks only the

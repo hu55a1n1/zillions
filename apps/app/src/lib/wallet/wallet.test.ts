@@ -43,7 +43,7 @@ const saved = vi.hoisted(() => ({
   state: undefined as WalletState | undefined,
 }));
 
-/** The zero-indexer server set (2.11), if any. */
+/** The custom server set (2.11), if any. */
 const server = vi.hoisted(() => ({ url: undefined as string | undefined }));
 
 // No spam era: setup reads the whole small chain.
@@ -371,7 +371,7 @@ test("holds what a broadcast spends until it's mined or expires", async () => {
   ).toBe(false);
 });
 
-test("keeps a send through a zero-indexer server, to send it again", async () => {
+test("keeps a send through a custom server, to send it again", async () => {
   chain.sizes = { sapling: 0, orchard: 2 * 16_384, ironwood: 0 };
   chain.hits.set("orchard:1", [note("orchard", 16_387, nf("dd"))]);
   const wallet = new Wallet({ id: "h" });

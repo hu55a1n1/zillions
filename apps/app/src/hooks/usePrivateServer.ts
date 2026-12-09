@@ -11,6 +11,6 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** The zero-indexer server the user set (2.11), if any. */
+/** The custom server the user set (2.11), if any. */
 export const usePrivateServer = () =>
   useSyncExternalStore(subscribe, privateServer);

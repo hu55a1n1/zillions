@@ -15,7 +15,7 @@ export const Route = createFileRoute("/server")({
   component: ServerRoute,
 });
 
-/** The lightwalletd server the wallet uses (2.11): a zero-indexer server, or the standard one. */
+/** The lightwalletd server the wallet uses (2.11): a custom server, or the standard one. */
 function ServerRoute() {
   const server = usePrivateServer();
   const [url, setUrl] = useState(server ?? "");
@@ -57,7 +57,7 @@ function ServerRoute() {
     <FormPage title="Custom server" onSubmit={() => save.mutate(url)}>
       {/* Outside WalletProvider, which is what enables the nav on other pages. */}
       <EnableNav />
-      <FormCard heading="Zero-indexer server" htmlFor="server-url">
+      <FormCard heading="Server URL" htmlFor="server-url">
         <input
           id="server-url"
           name="server"
@@ -101,8 +101,7 @@ function ServerRoute() {
         </button>
       )}
       <p className="text-xs text-neutral-600 text-center">
-        The zero-indexer protects your privacy by hiding the link between your
-        IP and your transactions.
+        A custom server hides your IP address from the standard server.
       </p>
     </FormPage>
   );
