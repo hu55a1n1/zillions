@@ -101,7 +101,8 @@ function ServerRoute() {
         </button>
       )}
       <p className="text-xs text-neutral-600 text-center">
-        A custom server hides your IP address from the standard server.
+        This server sees your IP address and your wallet's requests. It can
+        delay or drop your transactions.
       </p>
     </FormPage>
   );

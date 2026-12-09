@@ -453,8 +453,9 @@ of the user's. Some servers send transactions in batches.
   server. The wallet checks the URL before it saves it: the server must
   answer with this build's chain name. **Use the standard server** clears
   the setting.
-- **Note**: under **Save**, the page shows this text, word for word: "A
-  custom server hides your IP address from the standard server."
+- **Note**: under **Save**, the page shows this text, word for word: "This
+  server sees your IP address and your wallet's requests. It can delay or
+  drop your transactions."
 - **Trust**: the server receives all lightwalletd requests and sees the IP
   address. The standard server sees the server's address in place of the
   user's. The server can delay or drop transactions. Zillions checks only the
