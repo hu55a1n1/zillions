@@ -442,7 +442,7 @@ Ironwood; how it's built is in [payment-links.md](design/payment-links.md).
 
 [ZIP 324]: https://zips.z.cash/zip-0324
 
-### 2.11 Custom server – Planned
+### 2.11 Custom server — Planned
 
 The user can send the wallet's lightwalletd requests through a server of
 their choice: a zero-indexer server. That server sends transactions in
