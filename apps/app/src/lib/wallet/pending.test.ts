@@ -123,7 +123,7 @@ test("a hub-queued send plans a whole batch, and one without the flag as before"
     plan({ tx_type: "Sent", timestamp: sent, hubQueued }, sent * 1000).until -
     sent * 1000;
   // Blocks of 75 s and a 15 s tip check.
-  expect(at(true)).toBe(HUB_WINDOW_BLOCKS * 75_000 + 15_000);
+  expect(at(true)).toBe(HUB_WINDOW_BLOCKS * 25_000 + 15_000);
   expect(at()).toBe(90_000);
 });
 

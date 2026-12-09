@@ -95,7 +95,8 @@ const leftMs = ({ confirmations = 0, hubQueued }: Tracked) =>
   confirmations
     ? 0
     : hubQueued
-      ? HUB_WINDOW_BLOCKS * blockSeconds() * 1000 + tipCheckMs()
+      ? // Hubs run after NU7 only, so 25 s blocks; the tip may be unread yet, after a reload.
+        HUB_WINDOW_BLOCKS * 25_000 + tipCheckMs()
       : processingMs();
 
 const barAt = (p: Progress, now: number) =>
