@@ -4,6 +4,7 @@ import { LuMoon, LuSun } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { SetNavEnabledContext } from "../context/nav";
 import { useDarkMode } from "../hooks/useDarkMode";
+import { usePrivateServer } from "../hooks/usePrivateServer";
 import { ArrowDownIcon } from "../icons/ArrowDownIcon";
 import { ArrowUpIcon } from "../icons/ArrowUpIcon";
 import { HouseIcon } from "../icons/HouseIcon";
@@ -32,6 +33,7 @@ export function EnableNav() {
 }
 
 export function HelpLinks() {
+  const server = usePrivateServer();
   return (
     <>
       <DarkModeToggle />
@@ -39,6 +41,11 @@ export function HelpLinks() {
         {[
           { label: "Help", href: helpUrl },
           { label: "Privacy policy", href: privacyPolicyUrl },
+          // Shown on every page while set, so a change is seen (2.11).
+          {
+            label: server ? "Custom server · in use" : "Custom server",
+            href: "/server",
+          },
         ].map((item) => (
           <li key={item.label} className="my-2">
             <SmartLink

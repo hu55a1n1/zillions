@@ -15,6 +15,7 @@ import { Route as MigrateRouteImport } from './routes/migrate'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ReceiveRouteImport } from './routes/receive'
 import { Route as SendRouteImport } from './routes/send'
+import { Route as ServerRouteImport } from './routes/server'
 import { Route as ShieldRouteImport } from './routes/shield'
 import { Route as SwapRouteImport } from './routes/swap'
 import { Route as TransactionsRouteImport } from './routes/transactions'
@@ -51,6 +52,11 @@ const SendRoute = SendRouteImport.update({
   path: '/send',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServerRoute = ServerRouteImport.update({
+  id: '/server',
+  path: '/server',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShieldRoute = ShieldRouteImport.update({
   id: '/shield',
   path: '/shield',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/receive': typeof ReceiveRoute
   '/send': typeof SendRoute
+  '/server': typeof ServerRoute
   '/shield': typeof ShieldRoute
   '/swap': typeof SwapRoute
   '/transactions': typeof TransactionsRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/receive': typeof ReceiveRoute
   '/send': typeof SendRoute
+  '/server': typeof ServerRoute
   '/shield': typeof ShieldRoute
   '/swap': typeof SwapRoute
   '/transactions': typeof TransactionsRoute
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/receive': typeof ReceiveRoute
   '/send': typeof SendRoute
+  '/server': typeof ServerRoute
   '/shield': typeof ShieldRoute
   '/swap': typeof SwapRoute
   '/transactions': typeof TransactionsRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/receive'
     | '/send'
+    | '/server'
     | '/shield'
     | '/swap'
     | '/transactions'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/receive'
     | '/send'
+    | '/server'
     | '/shield'
     | '/swap'
     | '/transactions'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/receive'
     | '/send'
+    | '/server'
     | '/shield'
     | '/swap'
     | '/transactions'
@@ -166,6 +178,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ReceiveRoute: typeof ReceiveRoute
   SendRoute: typeof SendRoute
+  ServerRoute: typeof ServerRoute
   ShieldRoute: typeof ShieldRoute
   SwapRoute: typeof SwapRoute
   TransactionsRoute: typeof TransactionsRoute
@@ -217,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SendRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/server': {
+      id: '/server'
+      path: '/server'
+      fullPath: '/server'
+      preLoaderRoute: typeof ServerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shield': {
       id: '/shield'
       path: '/shield'
@@ -262,6 +282,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ReceiveRoute: ReceiveRoute,
   SendRoute: SendRoute,
+  ServerRoute: ServerRoute,
   ShieldRoute: ShieldRoute,
   SwapRoute: SwapRoute,
   TransactionsRoute: TransactionsRoute,
