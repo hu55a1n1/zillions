@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useContext, useEffect } from "react";
-import { LuMoon, LuSun } from "react-icons/lu";
+import { LuFlaskConical, LuMoon, LuSun } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { SetNavEnabledContext } from "../context/nav";
 import { useDarkMode } from "../hooks/useDarkMode";
@@ -46,6 +46,7 @@ export function HelpLinks() {
             label: "Custom server",
             href: "/server",
             inUse: !!server,
+            experimental: true,
           },
         ].map((item) => (
           <li key={item.label} className="my-2">
@@ -54,6 +55,12 @@ export function HelpLinks() {
               className="inline-flex items-center gap-2 text-sm hover:font-semibold transition-all"
             >
               {item.label}
+              {item.experimental && (
+                <LuFlaskConical
+                  title="Experimental"
+                  className="size-3.5 shrink-0 text-neutral-500"
+                />
+              )}
               {item.inUse && (
                 <span
                   title="In use"

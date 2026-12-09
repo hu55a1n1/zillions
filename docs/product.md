@@ -460,8 +460,9 @@ user's.
   yours. This server sees all these requests, and it can delay or drop your
   transactions. Zillions checks only the server's chain name. Your indexer
   stays the same."
-- **Marker**: while a server is set, the "Custom server" link has a gold dot,
-  on every page that shows the links (2.8).
+- **Marker**: the "Custom server" link has a flask icon, which marks it as
+  experimental. While a server is set, the link also has a gold dot, on every
+  page that shows the links (2.8).
 - **Batch wait**: a send made while a server is set can wait for the next
   batch. Its status shows "May wait for a batch · up to 25m 00s left" (2.6).
   After that time it shows "Taking longer than usual".
