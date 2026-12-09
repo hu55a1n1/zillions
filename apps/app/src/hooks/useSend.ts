@@ -182,7 +182,7 @@ export function useSend() {
           send.amount;
       }
       const receipt = { ...shown, fee: BigInt(plan.fee) };
-      const { txid, expiryHeight, timestamp } = await wallet.submit(
+      const { txid, expiryHeight, timestamp, hubQueued } = await wallet.submit(
         proved,
         change,
         receipt,
@@ -192,7 +192,7 @@ export function useSend() {
         await wallet.internalAddressUsed(changeTo, expiryHeight);
         await queryClient.invalidateQueries(internalAddress(wallet));
       }
-      return { ...receipt, timestamp, txid, expiryHeight };
+      return { ...receipt, timestamp, txid, expiryHeight, hubQueued };
     },
     onSettled: (_, error) => track(undefined, error),
   });

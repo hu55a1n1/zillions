@@ -73,13 +73,13 @@ function ShieldRoute() {
         to: { pool: "shielded" as const },
       };
       // Everything shielded comes back to us, in Ironwood.
-      const { txid, timestamp } = await wallet.submit(
+      const { txid, timestamp, hubQueued } = await wallet.submit(
         proved,
         { shielded: value, transparent: 0n },
         receipt,
         track,
       );
-      return { ...receipt, timestamp, txid };
+      return { ...receipt, timestamp, txid, hubQueued };
     },
     onSettled: (_, error) => track(undefined, error),
   });
