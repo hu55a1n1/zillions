@@ -365,6 +365,10 @@ export async function sendTransaction(raw: Uint8Array) {
   const response = fields(reply);
   if (num(response, 1) !== 0) {
     const reason = text(response, 2);
-    throw new Error(HUB_REFUSALS[reason] ?? `Broadcast rejected: ${reason}`);
+    throw new Error(
+      Object.hasOwn(HUB_REFUSALS, reason)
+        ? HUB_REFUSALS[reason]
+        : `Broadcast rejected: ${reason}`,
+    );
   }
 }
