@@ -65,7 +65,7 @@ function ServerRoute() {
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Empty: the standard server"
+          placeholder="Leave empty to use the standard server"
           className={twMerge(
             inputClassName,
             // 16px on phones: iOS zooms into any smaller field on focus.
