@@ -11,6 +11,7 @@ const {
   plan,
   progressAt,
   EXPIRY_MARGIN,
+  HUB_WINDOW_BLOCKS,
 } = await import("./pending");
 
 const tx = (txid: string, rest: Partial<PendingTx> = {}): PendingTx => ({
@@ -114,4 +115,37 @@ test("a send plans 90 seconds, and is done once mined", () => {
 
   // Past the estimate the percent is gone for good.
   expect(run([], 120)).toEqual({ percent: undefined, left: undefined });
+});
+
+test("a hub-queued send plans a whole batch, and one without the flag as before", () => {
+  const sent = 1_000;
+  const at = (hubQueued?: true) =>
+    plan({ tx_type: "Sent", timestamp: sent, hubQueued }, sent * 1000).until -
+    sent * 1000;
+  // Blocks of 75 s and a 15 s tip check.
+  expect(at(true)).toBe(HUB_WINDOW_BLOCKS * 25_000 + 15_000);
+  expect(at()).toBe(90_000);
+});
+
+test("a hub-queued send shows so in history, and its bytes go with it once mined", () => {
+  const receipt = {
+    tx_type: "Sent" as const,
+    value: -3_000n,
+    fee: 1_000n,
+    from: { pool: "shielded" as const },
+    to: { address: "zs1" },
+  };
+  const pending = [
+    tx("queued", { receipt, hubQueued: true, raw: "AQID" }),
+    tx("plain", { receipt }),
+  ];
+  expect(
+    pendingActivity(pending, new Set()).map((a) => [a.txid, a.hubQueued]),
+  ).toEqual([
+    ["plain", undefined],
+    ["queued", true],
+  ]);
+  expect(
+    prunePending(pending, { ...none, mined: new Set(["queued"]), tip: 3_200 }),
+  ).toEqual([pending[1]]);
 });

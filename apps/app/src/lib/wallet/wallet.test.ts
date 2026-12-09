@@ -43,8 +43,15 @@ const saved = vi.hoisted(() => ({
   state: undefined as WalletState | undefined,
 }));
 
+/** The custom server set (2.11), if any. */
+const server = vi.hoisted(() => ({ url: undefined as string | undefined }));
+
 // No spam era: setup reads the whole small chain.
-vi.mock("./config", () => ({ NETWORK: "test", SETUP_CHUNKS: chain.setup }));
+vi.mock("./config", () => ({
+  NETWORK: "test",
+  SETUP_CHUNKS: chain.setup,
+  privateServer: () => server.url,
+}));
 
 vi.mock("@zillions/zcore", () => ({
   default: vi.fn(async () => {}),
@@ -115,6 +122,7 @@ vi.mock("./chain/lightwalletd", async (actual) => ({
   ),
   fetchLatestHeight: vi.fn(async () => chain.tip),
   fetchTransaction: vi.fn(async () => ({ data: new Uint8Array(), height: 0 })),
+  sendTransaction: vi.fn(),
 }));
 
 vi.mock("./transparent", () => ({
@@ -153,7 +161,7 @@ const { broadcastTransaction } = await import("./chain/submit");
 const proved = { txid: "t", raw: "", expiryHeight: 0 };
 const { cachedTransparent } = await import("./transparent");
 type TransparentCache = import("./transparent").TransparentCache;
-const { fetchBlock, fetchLatestHeight, fetchTransaction } =
+const { fetchBlock, fetchLatestHeight, fetchTransaction, sendTransaction } =
   await import("./chain/lightwalletd");
 const { fetchTreeSizes } = await import("./chain/indexer");
 const store = await import("./store");
@@ -361,6 +369,58 @@ test("holds what a broadcast spends until it's mined or expires", async () => {
   expect(
     (await wallet.getTransactionHistory()).some((tx) => tx.txid === "t1"),
   ).toBe(false);
+});
+
+test("keeps a send through a custom server, to send it again", async () => {
+  chain.sizes = { sapling: 0, orchard: 2 * 16_384, ironwood: 0 };
+  chain.hits.set("orchard:1", [note("orchard", 16_387, nf("dd"))]);
+  const wallet = new Wallet({ id: "h" });
+  await wallet.sync();
+
+  server.url = "https://shim.example.com";
+  vi.mocked(broadcastTransaction).mockResolvedValue({
+    txid: "t3",
+    raw: new Uint8Array([1, 2, 3]),
+    expiryHeight: 3_240,
+  });
+  vi.mocked(zcore.parse_transaction).mockReturnValue({
+    inputs: [],
+    outputs: [],
+    nullifiers: [nf("dd")],
+    value_balance: 1_000,
+  });
+  const { hubQueued } = await wallet.submit(
+    { txid: "t3", raw: "AQID", expiryHeight: 0 },
+    { shielded: 0n, transparent: 0n },
+    {
+      tx_type: "Sent",
+      value: -4_000n,
+      fee: 1_000n,
+      from: { pool: "shielded" },
+      to: { address: "u1theirs" },
+    },
+  );
+  server.url = undefined;
+  expect(hubQueued).toBe(true);
+  expect((await wallet.getTransactionHistory())[0]).toMatchObject({
+    txid: "t3",
+    hubQueued: true,
+  });
+
+  await wallet.resend("t3");
+  expect(sendTransaction).toHaveBeenLastCalledWith(new Uint8Array([1, 2, 3]));
+
+  // A refusal is the user's to read; the transaction stays pending.
+  vi.mocked(sendTransaction).mockRejectedValueOnce(
+    new Error("The server refused this transaction."),
+  );
+  await expect(wallet.resend("t3")).rejects.toThrow(
+    "The server refused this transaction.",
+  );
+  expect((await wallet.getTransactionHistory())[0]).toMatchObject({
+    txid: "t3",
+    status: "Pending",
+  });
 });
 
 test("plans a preparation without the notes made for transfers still to send", async () => {

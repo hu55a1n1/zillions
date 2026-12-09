@@ -3,7 +3,7 @@ import type { Activity } from "../lib/wallet/types";
 import { useNow } from "./useNow";
 
 export type PendingTx = Pick<Activity, "txid" | "tx_type"> &
-  Partial<Pick<Activity, "confirmations" | "timestamp">>;
+  Partial<Pick<Activity, "confirmations" | "timestamp" | "hubQueued">>;
 
 // Module-wide, so the list and the detail page move one bar; a reload plans afresh.
 const plans = new Map<string, Progress>();
@@ -14,6 +14,9 @@ export function progressOf(tx: PendingTx, now: number) {
   plans.set(tx.txid, progress);
   return { ...progressAt(progress, now), until: progress.until };
 }
+
+/** Drops `txid`'s plan, so the next look plans it afresh: once it's sent again. */
+export const replan = (txid: string) => plans.delete(txid);
 
 /** What a pending transaction, or funds waiting on one, say once past the estimate. */
 export const LATE = "Taking longer than usual";
@@ -30,6 +33,11 @@ export function countdown(ms: number) {
 export function usePendingProgress(tx: PendingTx) {
   const now = useNow(1000);
   const { percent, left } = progressOf(tx, now);
-  const detail = left === undefined ? LATE : `${countdown(left)} left`;
+  const detail =
+    left === undefined
+      ? LATE
+      : tx.hubQueued
+        ? `May wait for a batch · up to ${countdown(left)} left`
+        : `${countdown(left)} left`;
   return { percent, detail };
 }

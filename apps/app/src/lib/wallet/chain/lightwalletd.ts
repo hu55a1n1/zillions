@@ -4,7 +4,7 @@
  * used; field numbers follow lightwalletd's `service.proto`.
  */
 
-import { LIGHTWALLETD_URL } from "../config";
+import { lightwalletdUrl } from "../config";
 import type { Pool } from "../types";
 import { sawTip } from "./blockTime";
 import { fetchWithRetry } from "./http";
@@ -89,23 +89,34 @@ const hex = (b: Uint8Array) =>
 const displayTxid = (internal: Uint8Array) => hex(internal.slice().reverse());
 
 /**
- * One grpc-web call. The whole response is read before returning, so a
- * server stream arrives as the list of its messages.
+ * One grpc-web call to `base`, by default the server set now. The whole
+ * response is read before returning, so a server stream arrives as the list
+ * of its messages.
  */
-async function call(method: string, request: Uint8Array) {
+async function call(
+  method: string,
+  request: Uint8Array,
+  base = lightwalletdUrl(),
+  signal?: AbortSignal,
+) {
   const frame = new Uint8Array(5 + request.length);
   new DataView(frame.buffer).setUint32(1, request.length);
   frame.set(request, 5);
   // A broadcast is never sent twice: a retry after a lost reply would be
   // rejected as already known, reading like a failure.
-  const send = method === "SendTransaction" ? fetch : fetchWithRetry;
-  const res = await send(`${LIGHTWALLETD_URL}/${SERVICE}/${method}`, {
+  // A server check fails fast: the user waits on it.
+  const send =
+    method === "SendTransaction" || method === "GetLightdInfo"
+      ? fetch
+      : fetchWithRetry;
+  const res = await send(`${base}/${SERVICE}/${method}`, {
     method: "POST",
     headers: {
       "content-type": "application/grpc-web+proto",
       "x-grpc-web": "1",
     },
     body: frame,
+    signal,
   });
   if (!res.ok) throw new Error(`lightwalletd ${method}: HTTP ${res.status}`);
 
@@ -120,6 +131,9 @@ async function call(method: string, request: Uint8Array) {
       body.byteOffset + i + 1,
       4,
     ).getUint32(0);
+    if (i + 5 + length > body.length) {
+      throw new Error(`lightwalletd ${method}: malformed reply`);
+    }
     const payload = body.subarray(i + 5, i + 5 + length);
     i += 5 + length;
     // The trailer frame carries the call's status as HTTP-style header lines.
@@ -130,6 +144,10 @@ async function call(method: string, request: Uint8Array) {
     } else {
       messages.push(payload);
     }
+  }
+  // The zero-indexer server answers a transaction too large for a batch so.
+  if (method === "SendTransaction" && status === String(RESOURCE_EXHAUSTED)) {
+    throw new LightwalletdError(HUB_REFUSALS.too_large, RESOURCE_EXHAUSTED);
   }
   if (status && status !== "0") {
     throw new LightwalletdError(
@@ -152,6 +170,25 @@ export class LightwalletdError extends Error {
 
 /** gRPC's NOT_FOUND: e.g. a txid neither mined nor in the mempool. */
 export const NOT_FOUND = 5;
+
+/** gRPC's RESOURCE_EXHAUSTED. */
+const RESOURCE_EXHAUSTED = 8;
+
+/** What the user reads for each reason a zero-indexer server refuses a send (2.11). */
+const HUB_REFUSALS: Record<string, string> = {
+  expiry_too_tight:
+    "This transaction expires before the next batch. Use the standard server to send it.",
+  too_large:
+    "This transaction is too large for a batch. Use the standard server to send it.",
+  queue_full:
+    "The server's batch is full. Try again later, or use the standard server.",
+  tip_stale:
+    "The server's view of the chain is behind. Try again in a few minutes.",
+  draining:
+    "The server is shutting down. Try again later, or use the standard server.",
+  rejected:
+    "The server refused this transaction. It is invalid, it is already mined, or another transaction spends the same coins.",
+};
 
 /**
  * The Orchard and Ironwood note commitment trees at the end of block
@@ -181,6 +218,17 @@ export function treeSize(tree: string) {
     if (present()) size += 2 ** (level + 1);
   }
   return size;
+}
+
+/** The chain `base` serves, "main" or "test": a full lightwalletd answers through it. */
+export async function fetchChainName(base: string, signal?: AbortSignal) {
+  const [info] = await call(
+    "GetLightdInfo",
+    new Uint8Array(),
+    base,
+    AbortSignal.any([AbortSignal.timeout(10_000), ...(signal ? [signal] : [])]),
+  );
+  return text(fields(info), 4);
 }
 
 export async function fetchLatestHeight() {
@@ -330,6 +378,11 @@ export async function sendTransaction(raw: Uint8Array) {
   const [reply] = await call("SendTransaction", message([[1, raw]]));
   const response = fields(reply);
   if (num(response, 1) !== 0) {
-    throw new Error(`Broadcast rejected: ${text(response, 2)}`);
+    const reason = text(response, 2);
+    throw new Error(
+      Object.hasOwn(HUB_REFUSALS, reason)
+        ? HUB_REFUSALS[reason]
+        : `Broadcast rejected: ${reason}`,
+    );
   }
 }

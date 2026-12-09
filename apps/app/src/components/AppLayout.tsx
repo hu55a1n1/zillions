@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { HeaderSlotContext } from "../context/headerSlot";
 import { SetNavEnabledContext } from "../context/nav";
 import { AppHeader } from "./AppHeader";
@@ -6,7 +6,13 @@ import { BottomNav, MainNav } from "./MainNav";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
-  const [navEnabled, setNavEnabled] = useState(false);
+  // A count of mounted EnableNavs: a page leaving can unmount after the next one mounts.
+  const [navEnablers, setNavEnablers] = useState(0);
+  const setNavEnabled = useCallback(
+    (enabled: boolean) => setNavEnablers((n) => n + (enabled ? 1 : -1)),
+    [],
+  );
+  const navEnabled = navEnablers > 0;
   return (
     <HeaderSlotContext value={headerSlot}>
       <SetNavEnabledContext value={setNavEnabled}>

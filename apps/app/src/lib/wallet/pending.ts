@@ -38,9 +38,10 @@ export const pendingActivity = (
   pending
     .filter((p) => p.receipt && !mined.has(p.txid))
     .reverse()
-    .map(({ txid, receipt }) => ({
+    .map(({ txid, receipt, hubQueued }) => ({
       ...receipt!,
       txid,
+      ...(hubQueued && { hubQueued }),
       status: "Pending",
       block_height: 0,
       confirmations: 0,
@@ -67,6 +68,9 @@ export const tipCheckMs = () => (blockSeconds() / 5) * 1000;
 /** About how long a broadcast takes to show mined: the next block, then the tip check that finds it. */
 const processingMs = () => blockSeconds() * 1000 + tipCheckMs();
 
+/** Blocks between a zero-indexer hub's batches: its flush period today; a hub change needs a product update. */
+export const HUB_WINDOW_BLOCKS = 60;
+
 /**
  * A pending transaction's progress, planned at its last event (first seen,
  * mined, each new block): `bar` at `at` (ms), filling evenly to done at
@@ -81,11 +85,19 @@ export type Progress = {
 };
 
 type Tracked = Pick<Activity, "tx_type"> &
-  Partial<Pick<Activity, "confirmations" | "timestamp">>;
+  Partial<Pick<Activity, "confirmations" | "timestamp" | "hubQueued">>;
 
-/** What's left of `tx`'s wait: the processing until it's mined, which confirms it. */
-const leftMs = ({ confirmations = 0 }: Tracked) =>
-  confirmations ? 0 : processingMs();
+/**
+ * What's left of `tx`'s wait: the processing until it's mined, which confirms
+ * it. A hub-queued one can wait a whole batch first.
+ */
+const leftMs = ({ confirmations = 0, hubQueued }: Tracked) =>
+  confirmations
+    ? 0
+    : hubQueued
+      ? // Hubs run after NU7 only, so 25 s blocks; the tip may be unread yet, after a reload.
+        HUB_WINDOW_BLOCKS * 25_000 + tipCheckMs()
+      : processingMs();
 
 const barAt = (p: Progress, now: number) =>
   p.until > p.at

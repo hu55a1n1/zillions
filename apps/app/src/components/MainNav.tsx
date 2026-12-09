@@ -1,9 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useContext, useEffect } from "react";
-import { LuMoon, LuSun } from "react-icons/lu";
+import { LuFlaskConical, LuMoon, LuSun } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { SetNavEnabledContext } from "../context/nav";
 import { useDarkMode } from "../hooks/useDarkMode";
+import { usePrivateServer } from "../hooks/usePrivateServer";
 import { ArrowDownIcon } from "../icons/ArrowDownIcon";
 import { ArrowUpIcon } from "../icons/ArrowUpIcon";
 import { HouseIcon } from "../icons/HouseIcon";
@@ -32,6 +33,7 @@ export function EnableNav() {
 }
 
 export function HelpLinks() {
+  const server = usePrivateServer();
   return (
     <>
       <DarkModeToggle />
@@ -39,13 +41,34 @@ export function HelpLinks() {
         {[
           { label: "Help", href: helpUrl },
           { label: "Privacy policy", href: privacyPolicyUrl },
+          // Shown on every page while set, so a change is seen (2.11).
+          {
+            label: "Custom server",
+            href: "/server",
+            inUse: !!server,
+            experimental: true,
+          },
         ].map((item) => (
           <li key={item.label} className="my-2">
             <SmartLink
               href={item.href}
-              className="inline-flex text-sm hover:font-semibold transition-all"
+              className="inline-flex items-center gap-2 text-sm hover:font-semibold transition-all"
             >
               {item.label}
+              {item.experimental && (
+                <LuFlaskConical
+                  title="Experimental"
+                  className="size-3.5 shrink-0 text-neutral-500"
+                />
+              )}
+              {item.inUse && (
+                <span
+                  title="In use"
+                  className="size-2 shrink-0 rounded-full bg-gold"
+                >
+                  <span className="sr-only">(in use)</span>
+                </span>
+              )}
             </SmartLink>
           </li>
         ))}

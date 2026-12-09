@@ -235,7 +235,9 @@ Moves shielded funds to one of the account's own transparent addresses.
     transaction is pending, show the same "Transaction submitted" banner
     with "Processing · 25s left", which turns to "Transaction completed"
     once history has it mined. One that
-    expires unmined drops off the list;
+    expires unmined drops off the list.
+    While a custom server is set (2.11), a send shows "May wait for a batch ·
+    up to 25m 00s left" in place of the block countdown;
   - **Time**.
 - A **detail page** per transaction: type, status, amounts broken down (e.g.
   "Sent from Transparent" / "Received in Shielded"), fee, from, to, time,
@@ -307,7 +309,7 @@ Moves shielded funds to one of the account's own transparent addresses.
   of them. The wallet only hands out addresses that other Zcash wallets find
   when restoring the same recovery phrase, so no funds are lost by moving
   wallets.
-- Links: Help, Privacy policy, X (Twitter).
+- Links: Help, Privacy policy, Custom server (2.11), X (Twitter).
 
 ### 2.9 Move to Ironwood — Built
 
@@ -343,6 +345,7 @@ due. How it's built is in [migration.md](design/migration.md).
      link the transfers; the user may continue without. A web page can't
      route itself through Tor or Nym as ZIP 318 asks, and the Keychain isn't yet
      available in Tor Browser, so Tor Browser isn't suggested.
+     A link next to the VPN advice opens the custom server setting (2.11).
   4. **Review**: the whole plan (the preparation steps, each transfer's
      amount and when it's due) and the total fees. Starting it sends
      nothing; it saves the plan.
@@ -438,6 +441,37 @@ Ironwood; how it's built is in [payment-links.md](design/payment-links.md).
 - _To confirm_: the AnomaPay onboarding screens and flow to copy.
 
 [ZIP 324]: https://zips.z.cash/zip-0324
+
+### 2.11 Custom server — Planned
+
+The user can send the wallet's lightwalletd requests through a server of
+their choice. The standard server then sees that server's address in place
+of the user's. Some servers send transactions in batches.
+
+- **The setting**, on its own page ("Custom server"): one HTTPS URL of a full
+  lightwalletd endpoint. Empty means the standard
+  server. The wallet checks the URL before it saves it: the server must
+  answer with this build's chain name. **Use the standard server** clears
+  the setting.
+- **Note**: under **Save**, the page shows this text, word for word: "This
+  server sees your IP address and your wallet's requests. It can delay or
+  drop your transactions."
+- **Trust**: the server receives all lightwalletd requests and sees the IP
+  address. The standard server sees the server's address in place of the
+  user's. The server can delay or drop transactions. Zillions checks only the
+  server's chain name. The indexer stays the same.
+- **Marker**: the "Custom server" link has a flask icon, which marks it as
+  experimental. While a server is set, the link also has a gold dot, on every
+  page that shows the links (2.8).
+- **Batch wait**: a send made while a server is set can wait for the next
+  batch. Its status shows "May wait for a batch · up to 25m 00s left" (2.6).
+  After that time it shows "Taking longer than usual".
+- **Refusals**: when the server refuses a send, the wallet shows one
+  sentence that tells the user why and what to do next.
+- **Send again**: a send that is late shows **Send again**. It sends the
+  same transaction again to the server that is set at that time. To use the
+  standard server, the user clears the setting first. This sends the
+  transaction from the user's IP address to the standard server.
 
 ## 3. Keychain (browser extension)
 
@@ -700,7 +734,7 @@ Challenges to check, one by one:
 
 - Zcash **mainnet**.
 - **Testnet** is chosen when the app and Keychain are built (a configuration
-  setting), for development and testing. Users never see a network option.
+  setting), for development and testing. Users see no chain option.
 
 ## 5. Open questions
 

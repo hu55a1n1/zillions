@@ -94,6 +94,10 @@ export interface PendingTx {
   transparentChange?: number;
   /** What history lists for it until it's mined; older records have none. */
   receipt?: PendingActivity;
+  /** Sent through a custom server (2.11), which can hold it for a batch. */
+  hubQueued?: true;
+  /** The transaction, base64, kept to send it again while `hubQueued`. */
+  raw?: string;
 }
 
 export type PendingActivity = Pick<
@@ -227,6 +231,8 @@ export type Activity = {
   self?: true;
   /** Funds a payment link: an output's memo carries the link header. */
   link?: true;
+  /** Pending, sent through a custom server: it can wait for a batch. */
+  hubQueued?: true;
 };
 
 /** Someone else's address, with what it was paid when it's a recipient. */
