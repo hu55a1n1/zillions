@@ -97,13 +97,18 @@ async function call(
   method: string,
   request: Uint8Array,
   base = lightwalletdUrl(),
+  signal?: AbortSignal,
 ) {
   const frame = new Uint8Array(5 + request.length);
   new DataView(frame.buffer).setUint32(1, request.length);
   frame.set(request, 5);
   // A broadcast is never sent twice: a retry after a lost reply would be
   // rejected as already known, reading like a failure.
-  const send = method === "SendTransaction" ? fetch : fetchWithRetry;
+  // A server check fails fast: the user waits on it.
+  const send =
+    method === "SendTransaction" || method === "GetLightdInfo"
+      ? fetch
+      : fetchWithRetry;
   const res = await send(`${base}/${SERVICE}/${method}`, {
     method: "POST",
     headers: {
@@ -111,6 +116,7 @@ async function call(
       "x-grpc-web": "1",
     },
     body: frame,
+    signal,
   });
   if (!res.ok) throw new Error(`lightwalletd ${method}: HTTP ${res.status}`);
 
@@ -125,6 +131,9 @@ async function call(
       body.byteOffset + i + 1,
       4,
     ).getUint32(0);
+    if (i + 5 + length > body.length) {
+      throw new Error(`lightwalletd ${method}: malformed reply`);
+    }
     const payload = body.subarray(i + 5, i + 5 + length);
     i += 5 + length;
     // The trailer frame carries the call's status as HTTP-style header lines.
@@ -212,8 +221,13 @@ export function treeSize(tree: string) {
 }
 
 /** The chain `base` serves, "main" or "test": a full lightwalletd answers through it. */
-export async function fetchChainName(base: string) {
-  const [info] = await call("GetLightdInfo", new Uint8Array(), base);
+export async function fetchChainName(base: string, signal?: AbortSignal) {
+  const [info] = await call(
+    "GetLightdInfo",
+    new Uint8Array(),
+    base,
+    AbortSignal.any([AbortSignal.timeout(10_000), ...(signal ? [signal] : [])]),
+  );
   return text(fields(info), 4);
 }
 

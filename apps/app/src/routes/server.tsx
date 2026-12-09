@@ -1,8 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { FormPage } from "../components/FormPage";
+import { EnableNav } from "../components/MainNav";
 import { FormCard, FormError } from "../components/TransferForm";
 import { ActionButton } from "../components/ui/ActionButton";
 import { inputClassName, textButtonClassName } from "../components/ui/utils";
@@ -18,6 +19,9 @@ export const Route = createFileRoute("/server")({
 function ServerRoute() {
   const server = usePrivateServer();
   const [url, setUrl] = useState(server ?? "");
+  const check = useRef<AbortController>(undefined);
+  // A check still running when the user leaves, or picks the standard server, saves nothing.
+  useEffect(() => () => check.current?.abort(), []);
 
   const save = useMutation({
     mutationFn: async (url: string) => {
@@ -26,10 +30,13 @@ function ServerRoute() {
       if (!isServerUrl(base)) {
         throw new Error("Enter an HTTPS URL.");
       }
+      check.current = new AbortController();
+      const { signal } = check.current;
       let chain;
       try {
-        chain = await fetchChainName(base);
+        chain = await fetchChainName(base, signal);
       } catch (cause) {
+        if (signal.aborted) return;
         throw new Error(
           "This server did not answer as a lightwalletd server.",
           {
@@ -37,6 +44,7 @@ function ServerRoute() {
           },
         );
       }
+      if (signal.aborted) return;
       if (chain !== NETWORK) {
         throw new Error("This server is on a different Zcash network.");
       }
@@ -46,11 +54,14 @@ function ServerRoute() {
 
   return (
     <FormPage title="Custom server" onSubmit={() => save.mutate(url)}>
+      {/* Outside WalletProvider, which is what enables the nav on other pages. */}
+      <EnableNav />
       <FormCard heading="Zero-indexer server" htmlFor="server-url">
         <input
           id="server-url"
           name="server"
-          type="url"
+          type="text"
+          inputMode="url"
           autoComplete="off"
           spellCheck={false}
           placeholder="Empty: the standard server"
@@ -86,6 +97,7 @@ function ServerRoute() {
           type="button"
           className={twMerge(textButtonClassName, "mx-auto text-sm")}
           onClick={() => {
+            check.current?.abort();
             save.reset();
             setUrl("");
             setPrivateServer();

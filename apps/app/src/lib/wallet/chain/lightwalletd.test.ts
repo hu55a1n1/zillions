@@ -103,6 +103,17 @@ test("reads the chain name from a LightdInfo reply", async () => {
   );
 });
 
+test("a server check refuses a web page and asks once", async () => {
+  const fetch = vi.fn(
+    async () => new Response("<!DOCTYPE html><html></html>", { status: 200 }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  await expect(fetchChainName("https://example.com")).rejects.toThrow(
+    "malformed reply",
+  );
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
 test("each call goes to the server set at that moment", async () => {
   const fetch = vi.fn(async () => reply([0x08, 0x01]));
   vi.stubGlobal("fetch", fetch);

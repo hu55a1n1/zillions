@@ -17,8 +17,9 @@ import { queryClient } from "../lib/queryClient";
 export const Route = createRootRoute({ component: RootLayout });
 
 // A payment link says what it holds before anyone connects: the claim page
-// puts the wall around its Claim button only. The privacy policy needs no wallet.
-const publicPaths = ["/claim", "/privacy-policy"];
+// puts the wall around its Claim button only. The privacy policy and the
+// server setting need no wallet.
+const publicPaths = ["/claim", "/privacy-policy", "/server"];
 
 function RootLayout() {
   const isPublic = useRouterState({

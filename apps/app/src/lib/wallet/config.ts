@@ -8,7 +8,7 @@ const listeners = new Set<() => void>();
 
 /** The zero-indexer server the user set (2.11), if any. */
 export const privateServer = () =>
-  localStorage.getItem(PRIVATE_SERVER) ?? undefined;
+  localStorage.getItem(PRIVATE_SERVER) || undefined;
 
 /** Sets the zero-indexer server; an empty URL brings back the standard server. */
 export function setPrivateServer(url?: string) {
